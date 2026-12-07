@@ -268,7 +268,7 @@ GET/PATCH/DELETE /rest/v1/skills/:name[?cwd=]
 
 ## Known limitations
 
-- Verified on the npm release of dsh 0.2.2-rc.x.
+- Verified on the npm releases of dsh 0.2.2-rc.x and 0.2.3-alpha.4.
 - Sessions not attached to a project cannot be archived over REST and return 409.
 - The output for `wait=true` comes from saved events and may be truncated when very long.
 - The message list contains no deletion events because dsh has no message deletion.

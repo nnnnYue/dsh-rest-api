@@ -268,7 +268,7 @@ GET/PATCH/DELETE /rest/v1/skills/:name[?cwd=]
 
 ## 已知限制
 
-- 在 npm 发布版 dsh 0.2.2-rc.x 上验证。
+- 在 npm 发布版 dsh 0.2.2-rc.x 与 0.2.3-alpha.4 上验证。
 - 未挂到项目的会话不能通过 REST 归档，返回 409。
 - `wait=true` 的输出来自保存的事件，超长时可能截断。
 - 消息列表不包含删除事件，因为 dsh 没有删除消息的功能。
