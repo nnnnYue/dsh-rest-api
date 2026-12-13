@@ -97,10 +97,7 @@ export function apply(ctx: Context, config: RestApiConfig): void {
     ...skillRoutes(deps),
   ]
 
-  const dispatch = createDispatcher(config.prefix, routes, (req, pathname) => {
-    void pathname
-    guard(req, config)
-  })
+  const dispatch = createDispatcher(config.prefix, routes, (req) => guard(req, config))
 
   const registration: RouteRegistration = {
     kind: 'prefix',

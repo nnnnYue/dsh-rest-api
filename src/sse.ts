@@ -53,6 +53,14 @@ export class SseWriter {
   }
 }
 
+/** Resolve once the response is finished or its connection drops. */
+export function untilClosed(res: ServerResponse): Promise<void> {
+  if (res.writableEnded || res.destroyed) return Promise.resolve()
+  return new Promise((resolve) => {
+    res.once('close', () => resolve())
+  })
+}
+
 type SessionListener = (event: SessionEvent) => void
 type DeltaListener = (frame: AssistantStreamFrame) => void
 type AllSessionListener = (sessionId: string, event: SessionEvent) => void

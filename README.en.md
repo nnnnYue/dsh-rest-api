@@ -51,7 +51,6 @@ dsh web
 
 ```sh
 npm install && npm run build
-# Edit the absolute paths in dev.patch.yml
 npx @deepseek-ai/dsh@next web --patch ./dev.patch.yml --port 3080 --no-open
 ```
 
@@ -268,7 +267,7 @@ GET/PATCH/DELETE /rest/v1/skills/:name[?cwd=]
 
 ## Known limitations
 
-- Verified on the npm releases of dsh 0.2.2-rc.x and 0.2.3-alpha.4.
+- Verified on the npm releases of dsh 0.2.2-rc.x, 0.2.3-alpha.4, and 0.3.0-rc.1.
 - Sessions not attached to a project cannot be archived over REST and return 409.
 - The output for `wait=true` comes from saved events and may be truncated when very long.
 - The message list contains no deletion events because dsh has no message deletion.

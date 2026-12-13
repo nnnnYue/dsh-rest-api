@@ -102,7 +102,7 @@ export class ApprovalRegistry {
 export function registerApprovalAnswerer(ctx: Context, registry: ApprovalRegistry): void {
   ctx.on('approval/request', (req: AnswererRequest, _next: () => Promise<ApprovalOutcome>) => {
     return registry.park(req)
-  }, { global: true })
+  }, { global: true, prepend: true })
 }
 
 export function approvalRoutes(deps: Deps, registry: ApprovalRegistry): RouteSpec[] {

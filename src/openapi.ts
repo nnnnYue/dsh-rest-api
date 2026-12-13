@@ -3,7 +3,7 @@ import type { RestApiConfig } from './types.ts'
 /** Compact OpenAPI 3.1 description served at `/openapi.json` (auth-exempt). */
 export function openapiDocument(config: RestApiConfig): Record<string, unknown> {
   const p = config.prefix
-  const ref = (name: string) => ({ $ref: '#/components/schemas/Error' })
+  const errorRef = () => ({ $ref: '#/components/schemas/Error' })
   return {
     openapi: '3.1.0',
     info: {
@@ -20,7 +20,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
         get: { summary: 'This document', operationId: 'openapi', responses: { '200': { description: 'OK' } } },
       },
       '/models': {
-        get: { summary: 'List live provider routes and their models (each with its adapter-declared reasoning efforts when available)', operationId: 'listModels', responses: { '200': { description: 'OK' }, '401': ref('') } },
+        get: { summary: 'List live provider routes and their models (each with its adapter-declared reasoning efforts when available)', operationId: 'listModels', responses: { '200': { description: 'OK' }, '401': errorRef() } },
       },
       '/models/default': {
         get: { summary: 'Current default model selection', operationId: 'getDefaultModel', responses: { '200': { description: 'OK' } } },
@@ -31,7 +31,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
             required: true,
             content: { 'application/json': { schema: { type: 'object', required: ['provider', 'model'], properties: { provider: { type: 'string' }, model: { type: 'string' }, reasoningEffort: { type: 'string' } } } } },
           },
-          responses: { '200': { description: 'OK' }, '400': ref('') },
+          responses: { '200': { description: 'OK' }, '400': errorRef() },
         },
       },
       '/models/providers': {
@@ -50,26 +50,26 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
               models: { type: 'array', items: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, name: { type: 'string' }, input: { type: 'array', items: { type: 'string' } }, description: { type: 'string' } } } },
             } } } },
           },
-          responses: { '201': { description: 'Created' }, '409': ref(''), '400': ref('') },
+          responses: { '201': { description: 'Created' }, '409': errorRef(), '400': errorRef() },
         },
       },
       '/models/providers/{name}': {
-        get: { summary: 'Read one configured provider', operationId: 'getCustomProvider', parameters: [nameParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        get: { summary: 'Read one configured provider', operationId: 'getCustomProvider', parameters: [nameParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
         patch: {
           summary: 'Update one configured provider (merge patch)',
           operationId: 'updateCustomProvider',
           parameters: [nameParam],
           requestBody: { content: { 'application/json': { schema: { type: 'object' } } } },
-          responses: { '200': { description: 'OK' }, '404': ref('') },
+          responses: { '200': { description: 'OK' }, '404': errorRef() },
         },
-        delete: { summary: 'Remove one configured provider', operationId: 'deleteCustomProvider', parameters: [nameParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        delete: { summary: 'Remove one configured provider', operationId: 'deleteCustomProvider', parameters: [nameParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
       },
       '/credentials': {
         post: {
           summary: 'Store a credential value (API key) under a reference name',
           operationId: 'setCredential',
           requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['ref', 'value'], properties: { ref: { type: 'string', pattern: '^[A-Za-z_][A-Za-z0-9_]*$' }, value: { type: 'string' } } } } } },
-          responses: { '201': { description: 'Created' }, '400': ref('') },
+          responses: { '201': { description: 'Created' }, '400': errorRef() },
         },
       },
       '/credentials/{ref}': {
@@ -82,41 +82,41 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           summary: 'Register a project directory (idempotent per canonical path)',
           operationId: 'createProject',
           requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['path'], properties: { path: { type: 'string' }, title: { type: 'string' } } } } } },
-          responses: { '201': { description: 'Created' }, '200': { description: 'Already registered' }, '400': ref('') },
+          responses: { '201': { description: 'Created' }, '200': { description: 'Already registered' }, '400': errorRef() },
         },
       },
       '/projects/{id}': {
-        get: { summary: 'Project details', operationId: 'getProject', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
-        patch: { summary: 'Rename a project', operationId: 'renameProject', parameters: [idParam], requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['title'], properties: { title: { type: 'string' } } } } } }, responses: { '200': { description: 'OK' }, '404': ref('') } },
-        delete: { summary: 'Unregister a project (session logs kept)', operationId: 'deleteProject', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        get: { summary: 'Project details', operationId: 'getProject', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
+        patch: { summary: 'Rename a project', operationId: 'renameProject', parameters: [idParam], requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['title'], properties: { title: { type: 'string' } } } } } }, responses: { '200': { description: 'OK' }, '404': errorRef() } },
+        delete: { summary: 'Unregister a project (session logs kept)', operationId: 'deleteProject', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
       },
       '/projects/{id}/sessions': {
-        get: { summary: 'Sessions of a project, ordered as in the WebUI', operationId: 'listProjectSessions', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        get: { summary: 'Sessions of a project, ordered as in the WebUI', operationId: 'listProjectSessions', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
         post: {
           summary: 'Create a session inside a project, optionally pinning its model and reasoning effort',
           operationId: 'createSession',
           parameters: [idParam],
           requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { sessionId: { type: 'string', description: 'Adopt a named blank session' }, agentPreset: { type: 'string' }, title: { type: 'string' }, provider: { type: 'string', description: 'Provider route for body.model; inferred when omitted and unambiguous' }, model: { type: 'string', description: 'Model for this session; defaults are inherited when omitted' }, reasoningEffort: { type: 'string', description: 'Adapter-declared effort (e.g. off | low | high | max); omitted fields inherit the session current selection' } } } } } },
-          responses: { '201': { description: 'Created (body.model carries the effective selection)' }, '400': ref(''), '404': ref('') },
+          responses: { '201': { description: 'Created (body.model carries the effective selection)' }, '400': errorRef(), '404': errorRef() },
         },
       },
       '/sessions': {
         get: { summary: 'All visible sessions with project association', operationId: 'listSessions', responses: { '200': { description: 'OK' } } },
       },
       '/sessions/{id}': {
-        get: { summary: 'Session state (title, model selection, running, queue, pending input)', operationId: 'getSession', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        get: { summary: 'Session state (title, model selection, running, queue, pending input)', operationId: 'getSession', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
         patch: {
           summary: 'Rename a session and/or set its model selection (omitted fields inherit the session current values; never touches the global default)',
           operationId: 'updateSession',
           parameters: [idParam],
           requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { title: { type: 'string' }, provider: { type: 'string' }, model: { type: 'string' }, reasoningEffort: { type: 'string', description: 'Adapter-declared effort (e.g. off | low | high | max)' } } } } } },
-          responses: { '200': { description: 'OK (echoes only the changed fields)' }, '400': ref(''), '404': ref('') },
+          responses: { '200': { description: 'OK (echoes only the changed fields)' }, '400': errorRef(), '404': errorRef() },
         },
         delete: {
           summary: 'Archive a session (query stopActivity=true to stop running work first)',
           operationId: 'archiveSession',
           parameters: [idParam, { name: 'stopActivity', in: 'query', schema: { type: 'string', enum: ['true', 'false'] } }],
-          responses: { '200': { description: 'OK' }, '404': ref(''), '409': ref('') },
+          responses: { '200': { description: 'OK' }, '404': errorRef(), '409': errorRef() },
         },
       },
       '/sessions/{id}/events': {
@@ -124,7 +124,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           summary: 'Paged durable event history (ascending by seq)',
           operationId: 'listSessionEvents',
           parameters: [idParam, { name: 'afterSeq', in: 'query', schema: { type: 'integer', minimum: 0 } }, { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 10000 } }],
-          responses: { '200': { description: 'OK' }, '404': ref('') },
+          responses: { '200': { description: 'OK' }, '404': errorRef() },
         },
       },
       '/sessions/{id}/messages': {
@@ -132,7 +132,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           summary: 'Projected message history (user/assistant with text, reasoning, and tool parts incl. derived run state)',
           operationId: 'listSessionMessages',
           parameters: [idParam, { name: 'afterSeq', in: 'query', schema: { type: 'integer', minimum: 0 } }],
-          responses: { '200': { description: 'OK' }, '404': ref('') },
+          responses: { '200': { description: 'OK' }, '404': errorRef() },
         },
         post: {
           summary: 'Send a prompt (async 202 by default; wait=true blocks until the turn settles). Text beginning with "/skill-name" invokes a user-invocable skill.',
@@ -148,7 +148,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
             reasoningEffort: { type: 'string', description: 'Set this session reasoning effort first (adapter-declared, e.g. off | low | high | max)' },
             clientTimeZone: { type: 'string' },
           } } } } },
-          responses: { '202': { description: 'Accepted (async)' }, '200': { description: 'Turn settled (wait=true)' }, '400': ref(''), '409': ref('') },
+          responses: { '202': { description: 'Accepted (async)' }, '200': { description: 'Turn settled (wait=true)' }, '400': errorRef(), '409': errorRef() },
         },
       },
       '/sessions/{id}/cancel': {
@@ -167,9 +167,9 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           responses: {
             '200': { description: 'opened=true (wait=true and a panel acknowledged)' },
             '202': { description: 'Accepted but not confirmed; opened=false with reason=no-client|timeout|client-error' },
-            '400': ref(''),
-            '404': ref(''),
-            '409': ref(''),
+            '400': errorRef(),
+            '404': errorRef(),
+            '409': errorRef(),
           },
         },
       },
@@ -187,7 +187,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
             ok: { type: 'boolean' },
             error: { type: 'string' },
           } } } } },
-          responses: { '204': { description: 'Acknowledged' }, '400': ref(''), '404': ref(''), '409': ref('') },
+          responses: { '204': { description: 'Acknowledged' }, '400': errorRef(), '404': errorRef(), '409': errorRef() },
         },
       },
       '/open-requests/{requestId}': {
@@ -195,7 +195,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           summary: 'Open-request state and acknowledgements (kept for 60s; target is the caller-supplied panel key, when present)',
           operationId: 'getOpenRequest',
           parameters: [requestIdParam],
-          responses: { '200': { description: 'OK' }, '404': ref('') },
+          responses: { '200': { description: 'OK' }, '404': errorRef() },
         },
       },
       '/sessions/{id}/stream': {
@@ -203,7 +203,7 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           summary: 'SSE stream of durable session events (event: session, id = seq) plus live assistant deltas (event: delta). Resumes with Last-Event-ID or ?afterSeq=.',
           operationId: 'streamSession',
           parameters: [idParam, { name: 'afterSeq', in: 'query', schema: { type: 'integer', minimum: 0 } }, { name: 'deltas', in: 'query', schema: { type: 'string', enum: ['true', 'false'], default: 'true' } }],
-          responses: { '200': { description: 'text/event-stream' }, '404': ref('') },
+          responses: { '200': { description: 'text/event-stream' }, '404': errorRef() },
         },
       },
       '/stream': {
@@ -223,11 +223,11 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
           operationId: 'respondApproval',
           parameters: [idParam],
           requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['outcome'], properties: { outcome: { type: 'string', enum: ['allowed-once', 'rejected'] } } } } } },
-          responses: { '200': { description: 'OK' }, '400': ref(''), '404': ref('') },
+          responses: { '200': { description: 'OK' }, '400': errorRef(), '404': errorRef() },
         },
       },
       '/sessions/{id}/skills': {
-        get: { summary: 'User-invocable skills visible to this session', operationId: 'listSessionSkills', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        get: { summary: 'User-invocable skills visible to this session', operationId: 'listSessionSkills', parameters: [idParam], responses: { '200': { description: 'OK' }, '404': errorRef() } },
       },
       '/skills': {
         get: { summary: 'Skill catalog (query cwd to include project-layer skills)', operationId: 'listSkills', parameters: [{ name: 'cwd', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'OK' } } },
@@ -244,11 +244,11 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
             layer: { type: 'string', enum: ['user', 'project'], default: 'user' },
             cwd: { type: 'string', description: 'Required when layer=project' },
           } } } } },
-          responses: { '201': { description: 'Created' }, '400': ref(''), '409': ref('') },
+          responses: { '201': { description: 'Created' }, '400': errorRef(), '409': errorRef() },
         },
       },
       '/skills/{name}': {
-        get: { summary: 'Full skill definition (content included)', operationId: 'getSkill', parameters: [nameParam, { name: 'cwd', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'OK' }, '404': ref('') } },
+        get: { summary: 'Full skill definition (content included)', operationId: 'getSkill', parameters: [nameParam, { name: 'cwd', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'OK' }, '404': errorRef() } },
         patch: {
           summary: 'Update a skill (body, description, whenToUse, or invocation flags)',
           operationId: 'updateSkill',
@@ -260,9 +260,9 @@ export function openapiDocument(config: RestApiConfig): Record<string, unknown> 
             modelInvocable: { type: 'boolean' },
             userInvocable: { type: 'boolean' },
           } } } } },
-          responses: { '200': { description: 'OK' }, '404': ref(''), '409': ref('') },
+          responses: { '200': { description: 'OK' }, '404': errorRef(), '409': errorRef() },
         },
-        delete: { summary: 'Delete a filesystem-layer skill', operationId: 'deleteSkill', parameters: [nameParam, { name: 'cwd', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'OK' }, '404': ref(''), '409': ref('') } },
+        delete: { summary: 'Delete a filesystem-layer skill', operationId: 'deleteSkill', parameters: [nameParam, { name: 'cwd', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'OK' }, '404': errorRef(), '409': errorRef() } },
       },
     },
     components: {

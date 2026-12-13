@@ -1,5 +1,5 @@
 import type { RouteSpec } from '../http.ts'
-import { SseWriter, type EventHub } from '../sse.ts'
+import { SseWriter, untilClosed, type EventHub } from '../sse.ts'
 import type { Deps } from '../types.ts'
 
 /**
@@ -16,7 +16,7 @@ export function streamRoutes(deps: Deps, hub: EventHub): RouteSpec[] {
     {
       method: 'GET',
       path: '/stream',
-      handler: async (req, res, _params, _body, query) => {
+      handler: async (_req, res, _params, _body, query) => {
         const deltas = query.get('deltas') !== 'false'
         const sse = new SseWriter(res)
         sse.hello()
@@ -30,11 +30,10 @@ export function streamRoutes(deps: Deps, hub: EventHub): RouteSpec[] {
             })
           : () => {}
 
-        req.on('close', () => {
-          unsubscribeSession()
-          unsubscribeDeltas()
-          sse.close()
-        })
+        await untilClosed(res)
+        unsubscribeSession()
+        unsubscribeDeltas()
+        sse.close()
       },
     },
   ]

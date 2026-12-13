@@ -55,7 +55,7 @@ function match(path: string, subPath: string): Record<string, string> | undefine
 export function createDispatcher(
   prefix: string,
   routes: readonly RouteSpec[],
-  guard: (req: IncomingMessage, pathname: string) => void,
+  guard: (req: IncomingMessage) => void,
 ): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   return async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://internal.invalid')
@@ -67,7 +67,7 @@ export function createDispatcher(
         if (route.method !== req.method) continue
         const params = match(route.path, subPath)
         if (params === undefined) continue
-        if (!route.public) guard(req, url.pathname)
+        if (!route.public) guard(req)
         let body: unknown = undefined
         if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH') {
           const raw = await readBoundedBody(req, MAX_BODY_BYTES)

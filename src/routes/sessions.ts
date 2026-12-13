@@ -13,7 +13,7 @@ import {
   sessionModelSelection,
   type ResolvedSelection,
 } from '../model-selection.ts'
-import { SseWriter, type EventHub } from '../sse.ts'
+import { SseWriter, untilClosed, type EventHub } from '../sse.ts'
 import { projectMessages } from '../projection.ts'
 import { DEFAULT_OPEN_WAIT_MS, MAX_OPEN_WAIT_MS } from '../open-requests.ts'
 import type { Deps } from '../types.ts'
@@ -67,13 +67,6 @@ export function sessionRoutes(deps: Deps, hub: EventHub): RouteSpec[] {
     const byId = new Map(items.map((item) => [item.sessionId, item]))
     return { byId, archived, workspaceOf }
   }
-
-  function assertFound(sessionId: string, index: { byId: Map<string, unknown> }): void {
-    if (!index.byId.has(sessionId)) {
-      throw new HttpError(404, 'session/not-found', `session "${sessionId}" not found`)
-    }
-  }
-  void assertFound
 
   /** Backwards-paged history collection down to `afterSeq` (inclusive cut). */
   async function collectEvents(sessionId: string, afterSeq: number | undefined, limit: number): Promise<{ events: WireEvent[]; hasMore: boolean }> {
@@ -169,6 +162,11 @@ export function sessionRoutes(deps: Deps, hub: EventHub): RouteSpec[] {
       }
     }
     draining = false
+
+    // The stream outlives the handler's setup: hold the route until the
+    // client disconnects or the writer ends the response.
+    await untilClosed(res)
+    finish()
   }
 
   return [
@@ -344,7 +342,7 @@ export function sessionRoutes(deps: Deps, hub: EventHub): RouteSpec[] {
             timeoutMs: typeof timeoutMs === 'number' && timeoutMs > 0 ? timeoutMs : 120_000,
           }, NEVER_ABORT)
           const outputText = value.output.records
-            .map((record) => assistantText((record as { event?: { type?: string; data?: unknown } }).event))
+            .map((record) => assistantText(record.event.data))
             .filter((text): text is string => text !== undefined)
             .join('\n')
           json(res, 200, { accepted: true, requestId, wait: { reason: value.reason, state: value.state, outputText } })
